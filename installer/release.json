@@ -1,6 +1,6 @@
 {
-  "version": "0.6.19",
+  "version": "0.6.20",
   "game_version": "1.62.3.3",
   "game_sha256": "055ec5343d53bd427de54b06eca74937f0d348dbb0c5d71862edddcf45e2db66",
-  "dll_sha256": "ef4367a115aadf4638d17052567b26d4d355b7a402d61f64955e278208e127bb"
+  "dll_sha256": "05b81017e8b79bf1afe7fc1252b779314dfb13afa96f0fdf9b0e53d07aeac62e"
 }

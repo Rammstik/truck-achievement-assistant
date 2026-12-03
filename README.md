@@ -8,9 +8,9 @@
 
 Помощник достижений прямо в Euro Truck Simulator 2.
 
-**[Скачать установщик](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.19/ETS2-Achievement-Assistant-Setup-0.6.19.exe)** · **[Все загрузки](https://github.com/Rammstik/truck-achievement-assistant/releases)** · **[Сообщить о проблеме](https://github.com/Rammstik/truck-achievement-assistant/issues)**
+**[Скачать установщик](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.20/ETS2-Achievement-Assistant-Setup-0.6.20.exe)** · **[Все загрузки](https://github.com/Rammstik/truck-achievement-assistant/releases)** · **[Сообщить о проблеме](https://github.com/Rammstik/truck-achievement-assistant/issues)**
 
-**0.6.19** · ETS2 **1.62.3.2 / 1.62.3.3** · Windows x64 · DirectX 11
+**0.6.20** · ETS2 **1.62.3.2 / 1.62.3.3** · Windows x64 · DirectX 11
 
 </div>
 
@@ -45,7 +45,7 @@
 ## Установка
 
 1. **Закройте ETS2.**
-2. **[Скачайте и запустите установщик](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.19/ETS2-Achievement-Assistant-Setup-0.6.19.exe).** Он ищет игру в библиотеках Steam. При необходимости укажите папку `Euro Truck Simulator 2` вручную.
+2. **[Скачайте и запустите установщик](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.20/ETS2-Achievement-Assistant-Setup-0.6.20.exe).** Он ищет игру в библиотеках Steam. При необходимости укажите папку `Euro Truck Simulator 2` вручную.
 3. **Запустите игру и нажмите Ctrl+F8.** Выберите профиль и добавьте достижения в план.
 
 Python и инструменты разработки для обычной установки не нужны. Установщик обновляет файлы помощника, игровые сохранения не изменяются. Если Windows запрещает запись в папку игры, запустите установщик от имени администратора.
@@ -59,7 +59,7 @@ Python и инструменты разработки для обычной ус
 <details>
 <summary><strong>Ручная установка из Portable</strong></summary>
 
-Скачайте [Portable 0.6.19](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.19/ETS2-Achievement-Assistant-Portable-0.6.19.zip), закройте игру и скопируйте содержимое папки `bin` из архива в каталог ETS2 с объединением папок.
+Скачайте [Portable 0.6.20](https://github.com/Rammstik/truck-achievement-assistant/releases/download/ets2-v0.6.20/ETS2-Achievement-Assistant-Portable-0.6.20.zip), закройте игру и скопируйте содержимое папки `bin` из архива в каталог ETS2 с объединением папок.
 
 В `bin/win_x64/plugins` должны находиться:
 

@@ -24,7 +24,7 @@ void check(bool value,const char* message){if(!value)throw std::runtime_error(me
 int wmain(int argc,wchar_t** argv) {
     using namespace aa::mapprobe;
     try {
-        if(argc!=2&&argc!=3)throw std::runtime_error("Provide output directory and optional ETS2 executable");
+        if(argc<2||argc>4)throw std::runtime_error("Provide output directory, optional ETS2 executable and captured map bridge");
         const std::filesystem::path directory=argv[1];std::filesystem::create_directories(directory);
         {std::ofstream known(directory/L"sha-test.txt",std::ios::binary);known<<"abc";}
         check(fileHash(directory/L"sha-test.txt")=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","SHA256 mismatch");
@@ -80,7 +80,7 @@ int wmain(int argc,wchar_t** argv) {
         signatureImage[target::MaterialRva]^=1;signatureImage[target::DrawRva]^=1;
         check(!knownMap(signatureBase).draw,"mutated draw signature accepted");
 #ifndef AA_GAME_ATS
-        if(argc==3) {
+        if(argc>=3) {
             HANDLE file=CreateFileW(argv[2],GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,0,nullptr);
             check(file!=INVALID_HANDLE_VALUE,"could not open the game image");
             HANDLE mapping=CreateFileMappingW(file,nullptr,PAGE_READONLY|SEC_IMAGE_NO_EXECUTE,0,0,nullptr);
@@ -116,6 +116,46 @@ int wmain(int argc,wchar_t** argv) {
             aa::compatibility::CodeSection jobsChanged(patched.data());
             check(aa::compatibility::resolveMap(jobsChanged).draw&&!aa::compatibility::resolveJobs(jobsChanged).predicate,
                   "job change also disabled the map");
+            patched[jobOffset+aa::compatibility::predicateRule.size-1]^=1;
+            if(argc==4) {
+                std::array<unsigned char,0x81> bridge{};
+                std::ifstream capture(argv[3],std::ios::binary);
+                check(bool(capture.read(reinterpret_cast<char*>(bridge.data()),bridge.size())),"missing captured TruckersMP bridge");
+                std::array<unsigned char,39> displaced{};
+                std::copy_n(aa::compatibility::drawDetourInstructions,23,displaced.data());
+                auto setPointer=[](unsigned char* dest,size_t offset,uintptr_t value){memcpy(dest+offset,&value,8);};
+                const auto patchAddress=reinterpret_cast<uintptr_t>(patched.data())+mapOffset+0x218;
+                const unsigned char redirect[]={0x50,0x48,0xb8,0,0,0,0,0,0,0,0,0x48,0x87,0x04,0x24,0xc3};
+                std::copy_n(redirect,sizeof redirect,displaced.data()+23);
+                setPointer(displaced.data(),26,patchAddress+23);
+                for(size_t offset:{size_t(8),size_t(0x4b)})setPointer(bridge.data(),offset,patchAddress);
+                for(size_t offset:{size_t(0x1e),size_t(0x5c)})setPointer(bridge.data(),offset,reinterpret_cast<uintptr_t>(&fixtureDraw));
+                setPointer(bridge.data(),0x2d,reinterpret_cast<uintptr_t>(displaced.data()));
+                setPointer(bridge.data(),0x3c,reinterpret_cast<uintptr_t>(bridge.data())+0x6a);
+                auto* patch=patched.data()+mapOffset+0x218;
+                std::copy_n(redirect,sizeof redirect,patch);
+                std::fill(patch+16,patch+23,0x90);
+                setPointer(patch,3,reinterpret_cast<uintptr_t>(bridge.data()));
+                const auto owner=GetModuleHandleW(nullptr);
+                const auto originalPatched=patched;
+                aa::compatibility::CodeSection truckersMP(patched.data(),owner);
+                check(aa::compatibility::resolveMap(truckersMP).draw,"verified TruckersMP map callback rejected");
+                check(patched==originalPatched,"compatibility scan modified the loaded game code");
+                aa::compatibility::CodeSection unknownOwner(patched.data(),nullptr);
+                check(!aa::compatibility::resolveMap(unknownOwner).draw,"unknown callback owner accepted");
+                displaced[0]^=1;
+                aa::compatibility::CodeSection modifiedOriginal(patched.data(),owner);
+                check(!aa::compatibility::resolveMap(modifiedOriginal).draw,"modified displaced instructions accepted");
+                displaced[0]^=1;
+                setPointer(displaced.data(),26,patchAddress+24);
+                aa::compatibility::CodeSection wrongReturn(patched.data(),owner);
+                check(!aa::compatibility::resolveMap(wrongReturn).draw,"incorrect trampoline continuation accepted");
+                setPointer(displaced.data(),26,patchAddress+23);
+                patched[mapOffset+aa::compatibility::drawRule.size-1]^=1;
+                aa::compatibility::CodeSection changedBody(patched.data(),owner);
+                check(!aa::compatibility::resolveMap(changedBody).draw,"TruckersMP callback bypassed verification of the map body");
+                std::cout<<"PASS: captured TruckersMP map callback accepted, original code unchanged, altered trampoline and body rejected.\n";
+            }
             std::cout<<"PASS: updated EXE bindings and independent fallback for changes inside either feature.\n";
         }
 #endif
